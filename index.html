@@ -1,0 +1,212 @@
+index.html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pembe Mutfağım 🩷</title>
+  <style>
+    :root {
+      --pembe: #ffc0cb;
+      --acik-pembe: #fff0f5;
+      --fistik: #b4f1a9;
+      --beyaz: #ffffff;
+      --gri: #555;
+      --yesil: #3bb273;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Poppins", sans-serif;
+      background: var(--acik-pembe);
+      margin: 0;
+      padding: 0;
+      color: var(--gri);
+    }
+    header {
+      background: linear-gradient(90deg, var(--pembe), var(--fistik));
+      color: white;
+      padding: 1.2rem;
+      text-align: center;
+      font-size: 1.8rem;
+      letter-spacing: 1px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    main { padding: 1rem; max-width: 1000px; margin: auto; }
+    section {
+      background: var(--beyaz);
+      border-radius: 16px;
+      padding: 1.2rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    h2 {
+      color: var(--gri);
+      border-bottom: 2px solid var(--pembe);
+      padding-bottom: .3rem;
+      margin-top: 0;
+    }
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+    .product {
+      background: var(--acik-pembe);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      transition: 0.3s;
+    }
+    .product:hover { transform: scale(1.03); }
+    .product img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+    button {
+      background-color: var(--pembe);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+      margin-top: .4rem;
+    }
+    button:hover { background-color: #ff9dbb; }
+    #cart ul { list-style: none; padding: 0; }
+    li {
+      margin: .3rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tick {
+      color: var(--yesil);
+      font-weight: bold;
+    }
+    input {
+      border: 1px solid #ccc;
+      padding: .4rem .6rem;
+      border-radius: 8px;
+      width: 100%;
+      margin-top: .3rem;
+      font-size: .9rem;
+    }
+    footer {
+      text-align: center;
+      padding: .8rem;
+      background: var(--fistik);
+      color: #333;
+      font-size: .9rem;
+      border-top: 3px solid var(--pembe);
+    }
+    .info {
+      background: #eaffea;
+      color: var(--yesil);
+      padding: .5rem;
+      border-radius: 6px;
+      margin-top: .8rem;
+      text-align: center;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <header>🩷 Pembe Mutfağım</header>
+
+  <main>
+    <section id="about">
+      <h2>Hakkımızda</h2>
+      <p>Ev yapımı Antep lezzetlerini özenle hazırlıyoruz. Yuvalama, içli köfte, mantı ve daha fazlası... Hepsi taptaze, el emeği 💕</p>
+    </section>
+
+    <section id="products">
+      <h2>Ürünler</h2>
+      <div class="product-grid" id="productList"></div>
+    </section>
+
+    <section id="cart">
+      <h2>Sepetim</h2>
+      <ul id="cartItems"></ul>
+      <p><strong>Toplam:</strong> <span id="total">0</span> TL</p>
+    </section>
+
+    <section id="iban">
+      <h2>IBAN Bilgisi</h2>
+      <p>Ödemeler sadece IBAN yoluyla yapılır. Lütfen aşağıdaki IBAN’a gönderim yaptıktan sonra <strong>"Ödeme Yaptım"</strong> butonuna basın 💳</p>
+      <div style="background:#f9f9f9;padding:1rem;border-radius:8px;">
+        <p><strong>IBAN:</strong> <span id="ibanText">TR980006701000000022363236</span></p>
+        <button id="copyIban">IBAN'ı Kopyala</button>
+      </div>
+      <button id="paidBtn" style="margin-top:1rem;">💸 Ödeme Yaptım</button>
+      <div id="paymentInfo" class="info">✅ Ödemeniz alındı, teşekkür ederiz!</div>
+    </section>
+  </main>
+
+  <footer>© 2025 Pembe Mutfağım – Sevgiyle hazırlanan Antep lezzetleri 💗</footer>
+
+  <script>
+    const productList = document.getElementById("productList");
+    const cartItems = document.getElementById("cartItems");
+    const total = document.getElementById("total");
+    const ibanText = document.getElementById("ibanText");
+    const copyIban = document.getElementById("copyIban");
+    const paidBtn = document.getElementById("paidBtn");
+    const paymentInfo = document.getElementById("paymentInfo");
+
+    let products = [
+      {name:"Yuvalama", price:250, img:"https://i.imgur.com/rAqD0Cg.jpg"},
+      {name:"İçli Köfte", price:300, img:"https://i.imgur.com/Qv3Q8R9.jpg"},
+      {name:"Mantı", price:280, img:"https://i.imgur.com/yzV8WbC.jpg"}
+    ];
+    let cart = [];
+
+    function renderProducts(){
+      productList.innerHTML = "";
+      products.forEach((p,i)=>{
+        const div = document.createElement("div");
+        div.className = "product";
+        div.innerHTML = `
+          <img src="${p.img}" alt="${p.name}">
+          <h3>${p.name}</h3>
+          <p>${p.price} TL</p>
+          <button onclick="addToCart(${i})">Sepete Ekle</button>
+        `;
+        productList.appendChild(div);
+      });
+    }
+
+    function addToCart(i){
+      cart.push(products[i]);
+      renderCart();
+    }
+
+    function renderCart(){
+      cartItems.innerHTML = "";
+      let sum = 0;
+      cart.forEach((p)=>{
+        const li = document.createElement("li");
+        li.innerHTML = `${p.name} – ${p.price} TL <span class='tick'>✓</span>`;
+        cartItems.appendChild(li);
+        sum += p.price;
+      });
+      total.textContent = sum;
+    }
+
+    copyIban.onclick = () => {
+      navigator.clipboard.writeText(ibanText.textContent);
+      copyIban.textContent = "Kopyalandı ✅";
+      setTimeout(()=> copyIban.textContent = "IBAN'ı Kopyala", 1500);
+    };
+
+    paidBtn.onclick = () => {
+      paymentInfo.style.display = "block";
+      setTimeout(()=> paymentInfo.style.display = "none", 4000);
+    };
+
+    renderProducts();
+  </script>
+</body>
+</html>
